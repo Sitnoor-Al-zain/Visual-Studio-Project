@@ -1,0 +1,205 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Sitnoor AlZain | Neon Waves";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    
+    <style>
+            /* Cyberpunk Ambient Styles */
+            body {
+                background-color: #0a0a12;
+                color: #ffffff;
+                font-family: 'Consolas', 'Courier New', Courier, monospace;
+                margin: 0;
+                padding: 0;
+                overflow-x: hidden;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Live background particle canvas */
+            #bg-canvas {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1;
+                pointer-events: none;
+            }
+
+            /* Glassmorphism Cyber-Card */
+            .glass-card {
+                position: relative;
+                z-index: 2;
+                text-align: center;
+                background: rgba(10, 10, 25, 0.75);
+                padding: 50px 30px;
+                border-radius: 24px;
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 2px solid #00f2fe;
+                box-shadow: 0 0 30px rgba(0, 242, 254, 0.2), inset 0 0 15px rgba(255, 0, 128, 0.2);
+                max-width: 850px;
+                width: 90%;
+                margin: 20px;
+            }
+
+            /* Dynamic Heading Container */
+            h1 {
+                font-size: 3rem;
+                margin-bottom: 5px;
+                text-transform: uppercase;
+                letter-spacing: 4px;
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            /* Target class for individual letters animated by JS */
+            .animated-letter {
+                display: inline-block;
+                white-space: pre; /* Keeps spaces intact */
+                transition: color 0.1s;
+            }
+
+            .subtitle {
+                color: #00f2fe;
+                font-size: 1.1rem;
+                text-transform: uppercase;
+                letter-spacing: 6px;
+                margin-bottom: 40px;
+                text-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+            }
+
+            /* Premium Video Frame styling */
+            .video-container {
+                position: relative;
+                padding-bottom: 56.25%;
+                height: 0;
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: 0 0 40px rgba(255, 0, 128, 0.4);
+                border: 2px solid #ff007f;
+            }
+
+                .video-container iframe {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="glass-card">
+        <h1 id="wave-heading">Sitnoor AlZain</h1>
+        <div class="subtitle">Digital Audio Experience</div>
+
+        <div class="video-container">
+            <iframe src="https://www.youtube.com/embed/4NRXx6U8ABQ?autoplay=1&mute=1"
+                    title="YouTube music video player"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+    <script>
+            // --- ANIMATION 1: JAVASCRIPT LETTER-WAVE LOOPER ---
+            const heading = document.getElementById('wave-heading');
+            const text = heading.innerText;
+            heading.innerHTML = ''; // Clear original text
+
+            // Split text into individual spans so we can manipulate each letter separately
+            const letterSpans = [];
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement('span');
+                span.innerText = text[i];
+                span.classList.add('animated-letter');
+                heading.appendChild(span);
+                letterSpans.push(span);
+            }
+
+            let timeOffset = 0;
+
+            function animateTextLoop() {
+                timeOffset += 0.05; // Control speed of the wave
+
+                letterSpans.forEach((span, index) => {
+                    // Calculate separate sine waves for vertical movement and color shifts
+                    const yPosition = Math.sin(timeOffset + index * 0.4) * 15;
+                    const hue = (timeOffset * 40 + index * 12) % 360;
+
+                    // Apply styles directly in real-time
+                    span.style.transform = `translateY(${yPosition}px)`;
+                    span.style.color = `hsl(${hue}, 100%, 65%)`;
+                    span.style.textShadow = `0 0 10px hsl(${hue}, 100%, 50%)`;
+                });
+
+                requestAnimationFrame(animateTextLoop);
+            }
+            animateTextLoop();
+
+
+            // --- ANIMATION 2: AMBIENT BG CANVAS LOOPER ---
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Resize Canvas to fit screen
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // Generate digital micro-nodes
+            const particles = [];
+            for(let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 1,
+                    speedY: Math.random() * 0.5 + 0.2,
+                    hue: Math.random() > 0.5 ? 190 : 320 // Cyberpunk Cyan or Pink
+                });
+            }
+
+            function animateCanvasLoop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+                particles.forEach(p => {
+                    p.y -= p.speedY; // Drift upwards
+                    if (p.y < 0) p.y = canvas.height; // Loop back from bottom
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${p.hue}, 100%, 60%, 0.3)`;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = `hsl(${p.hue}, 100%, 50%)`;
+                    ctx.fill();
+                });
+
+                ctx.shadowBlur = 0; // Reset blur for card layer stability
+                requestAnimationFrame(animateCanvasLoop);
+            }
+            animateCanvasLoop();
+    </script>
+
+</body>
+</html>
